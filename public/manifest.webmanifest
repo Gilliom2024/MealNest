@@ -1,0 +1,10 @@
+{
+  "name": "MealNest",
+  "short_name": "MealNest",
+  "description": "Simple family meal planning with recipes and grocery lists.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#FFF8ED",
+  "theme_color": "#FFF8ED",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,4 @@
+﻿import { Search, Sparkles } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+export default function AiSearchPage() { return <AppShell title="AI recipe search"><section className="rounded-3xl bg-surface p-6 shadow-soft"><Sparkles className="text-tomato" /><h1 className="mt-4 text-3xl font-black">Find recipe ideas</h1><p className="mt-2 text-ink/65">This screen is ready for a future OpenAI integration. For now, it shows the planned experience without sending prompts anywhere.</p><div className="mt-6 flex gap-2 rounded-2xl bg-cream p-2"><input disabled placeholder="Try: easy chicken dinner with pantry staples" className="min-w-0 flex-1 bg-transparent px-2 outline-none" /><button disabled className="grid h-11 w-11 place-items-center rounded-full bg-basil text-white opacity-60"><Search size={18} /></button></div></section></AppShell>; }
+
