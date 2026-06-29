@@ -56,15 +56,18 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && paidRoutes.some((route) => pathname.startsWith(route))) {
-    const { data } = await supabase
-      .from("subscriptions")
-      .select("status, trial_ends_at, current_period_end")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const [{ data: profile }, { data }] = await Promise.all([
+      supabase.from("profiles").select("free_access").eq("id", user.id).maybeSingle(),
+      supabase
+        .from("subscriptions")
+        .select("status, trial_ends_at, current_period_end")
+        .eq("user_id", user.id)
+        .maybeSingle()
+    ]);
     const now = Date.now();
     const trialValid = data?.trial_ends_at ? new Date(data.trial_ends_at).getTime() > now : false;
     const periodValid = data?.current_period_end ? new Date(data.current_period_end).getTime() > now : false;
-    const active = data && ["active", "trialing"].includes(data.status) && (trialValid || periodValid || data.status === "active");
+    const active = profile?.free_access === true || (data && ["active", "trialing"].includes(data.status) && (trialValid || periodValid || data.status === "active"));
     if (!active) {
       const url = request.nextUrl.clone();
       url.pathname = "/subscribe";

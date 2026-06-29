@@ -4,10 +4,16 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   stripe_customer_id text unique,
+  free_access boolean not null default false,
   theme text default 'pop',
   theme_palette jsonb,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
+);
+
+create table if not exists public.free_access_grants (
+  email text primary key,
+  created_at timestamptz default now()
 );
 
 create table if not exists public.subscriptions (
@@ -50,6 +56,7 @@ create table if not exists public.meal_plans (
 );
 
 alter table public.profiles add column if not exists theme_palette jsonb;
+alter table public.profiles add column if not exists free_access boolean not null default false;
 alter table public.meal_plans add column if not exists meal_slot text not null default 'Dinner';
 
 create table if not exists public.grocery_items (
@@ -65,6 +72,7 @@ create table if not exists public.grocery_items (
 );
 
 alter table public.profiles enable row level security;
+alter table public.free_access_grants enable row level security;
 alter table public.subscriptions enable row level security;
 alter table public.recipes enable row level security;
 alter table public.meal_plans enable row level security;
@@ -79,7 +87,12 @@ create policy "grocery items are owned by users" on public.grocery_items for all
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email) values (new.id, new.email)
+  insert into public.profiles (id, email, free_access)
+  values (
+    new.id,
+    new.email,
+    exists (select 1 from public.free_access_grants where lower(email) = lower(new.email))
+  )
   on conflict (id) do nothing;
   return new;
 end;
